@@ -46,8 +46,13 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(4vw,16px);fl
 nav .links{display:flex;gap:4px;margin:0 auto;flex-wrap:wrap;padding:4px;border-radius:14px;background:rgba(15,17,21,.5);border:1px solid var(--line);backdrop-filter:blur(12px)}
 nav .links a{color:var(--mute);text-decoration:none;font-weight:500;font-size:14px;padding:9px 13px;border-radius:10px}
 nav .links a:hover,nav .links a.on{color:var(--ink);background:rgba(255,255,255,.07)}
-.chainpill{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--mute);padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(15,17,21,.5);backdrop-filter:blur(12px)}
-@media(max-width:860px){html{scroll-padding-top:140px}nav .links{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav .links a{flex:none;padding:8px 10px;font-size:13px}.chainpill{margin-left:auto}}
+.navr{display:flex;align-items:center;gap:8px}
+.capill{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(15,17,21,.5);font-size:14px;color:var(--mute);cursor:pointer}
+.capill:hover,.xbtn:hover{border-color:rgba(255,255,255,.25)}
+.capill .k{color:var(--ink);font-weight:600}.capill .v{font:13px "IBM Plex Mono",monospace}
+@media(max-width:420px){.capill .v{display:none}}
+.xbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(15,17,21,.5);color:var(--ink)}
+@media(max-width:860px){html{scroll-padding-top:140px}nav .links{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav .links a{flex:none;padding:8px 10px;font-size:13px}.navr{margin-left:auto}nav .brand svg{height:28px}}
 </style>
 <nav><div class="wrap">
   <a class="brand" href="#top"><svg height="36" aria-label="VERAX" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 64">
@@ -64,8 +69,11 @@ nav .links a:hover,nav .links a.on{color:var(--ink);background:rgba(255,255,255,
 <path fill="#e9edf3" fill-rule="evenodd" d="M182,0 194,0 202,10 210,0 222,0 208,17 222,34 210,34 202,24 194,34 182,34 196,17Z"/>
 </g>
 </svg></a>
-  <div class="links"><a href="#verify">Scan</a><a href="#checks">Checks</a><a href="#categories">Rules</a><a href="#chains">Chains</a><a href="#token">Token</a></div>
-  <span class="chainpill" id="chainPill">Chain: <span>Multichain</span></span>
+  <div class="links"><a href="#verify">Scan</a><a href="#checks">Checks</a><a href="#categories">Rules</a><a href="#chains">Chains</a><a href="#token">Token</a><a href="docs.html">Docs</a></div>
+  <div class="navr">
+    <button class="capill" id="caPill" type="button" title="Contract address"><span class="k">CA</span><span class="v" id="caNav">Coming soon</span></button>
+    <a class="xbtn" id="xNav" href="https://x.com/veraxlabs" rel="noopener" aria-label="VERAX on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  </div>
 </div></nav>
 
 <style>
@@ -1029,7 +1037,12 @@ const cc = $('#caCopy'); if (cc) cc.onclick = async () => { try { await navigato
 $('#social').innerHTML = CONFIG.x ? `<a href="${esc(CONFIG.x)}" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>${esc(CONFIG.x.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, '@'))}</a>` : '';
 $('#yr').textContent = new Date().getFullYear();
 emptyReport(); drawRecent(); drawStats(getStats());
-$('#chain').addEventListener('change', () => { const v = $('#chain').value; $('#chainPill span').textContent = v === 'any' ? 'Multichain' : CHAINS[v].name; });
+if (T.address) {
+  $('#caNav').textContent = T.address.slice(0, 6) + '\u2026' + T.address.slice(-4);
+  $('#caPill').title = 'Copy contract address';
+  $('#caPill').onclick = async () => { try { await navigator.clipboard.writeText(T.address); $('#caNav').textContent = 'Copied'; setTimeout(() => { $('#caNav').textContent = T.address.slice(0, 6) + '\u2026' + T.address.slice(-4); }, 1400); } catch { document.getElementById('token').scrollIntoView(); } };
+} else $('#caPill').onclick = () => document.getElementById('token').scrollIntoView();
+if (CONFIG.x) $('#xNav').href = CONFIG.x; else $('#xNav').hidden = true;
 
 /* ---------- command bar ---------- */
 let logT;

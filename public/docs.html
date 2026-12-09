@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERAX Docs</title>
+<meta name="claude:search" content="Documentation for VERAX, a static verifier for AI agent skill packs. Explains how to load a skill, write a SKILL.md capabilities manifest, the nine capability categories, how code is parsed and traced, verdicts, risk score weights, chain detection, command bar, privacy and limits. Dark documentation page with a sticky table of contents.">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm reference manual; every rule the scanner applies, written down.
+   IDEA: the scanner's own spec sheet, same graphite and film-blue as the site.
+   PICTURE: no scene here; the table of contents and the tables carry the page.
+   COLOUR and TYPE: graphite #0b0c0f, ink #e9edf3, blue #8cc8ff, red #ff5a3c; IBM Plex Sans and Mono.
+   LAYOUT: fixed header like the site, sticky contents on the left, one reading column. */
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#111419;--line:rgba(255,255,255,.09);--ink:#e9edf3;--mute:#8b95a5;--ray:#8cc8ff;--bad:#ff5a3c;--good:#5fd39a;--warn:#ffc066}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ray)}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{font-size:.9em;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:14px;line-height:1.6}
+pre code{background:none;border:0;padding:0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:#0b0c0f;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(4vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;text-decoration:none}
+nav .links{display:flex;gap:4px;margin:0 auto;flex-wrap:wrap;padding:4px;border-radius:14px;background:rgba(15,17,21,.5);border:1px solid var(--line)}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:500;font-size:14px;padding:9px 13px;border-radius:10px}
+nav .links a:hover,nav .links a.on{color:var(--ink);background:rgba(255,255,255,.07)}
+.xbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--ink)}
+@media(max-width:860px){html{scroll-padding-top:140px}nav .links{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav .links a{flex:none;padding:8px 10px;font-size:13px}.xbtn{margin-left:auto}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="./" aria-label="VERAX home"><svg height="34" viewBox="0 0 302 64" aria-hidden="true"><path fill="#2a2e36" d="M5,22 33,7 49,13 14,24Z"/><path fill="#1c1e23" d="M5,22 14,24 49,13 51,14 25,48Z"/><path fill="#8cc8ff" d="M22,24 48,16 30,39Z"/><path fill="#3a3f49" d="M58,18 58,50 30,60Z"/><path fill="#e9edf3" d="M5,22 15,24 26,45 51,14 58,18 30,60 18,54Z"/><g transform="translate(76 15)" fill="#e9edf3" fill-rule="evenodd"><path d="M0,0 10,0 20,23 30,0 40,0 25,34 15,34Z"/><path d="M47,0 80,0 80,8 57,8 57,13 76,13 76,21 57,21 57,26 80,26 80,34 47,34Z"/><path d="M88,0 115,0 123,6 123,17 116,22 126,34 113,34 104,23 98,23 98,34 88,34Z M98,8 112,8 113,9 113,14 112,15 98,15Z"/><path d="M147,0 160,0 175,34 164,34 161,27 146,27 143,34 133,34Z M149,19 158,19 153.5,8Z"/><path d="M182,0 194,0 202,10 210,0 222,0 208,17 222,34 210,34 202,24 194,34 182,34 196,17Z"/></g></svg></a>
+  <div class="links"><a href="./#verify">Scan</a><a href="./#checks">Checks</a><a href="./#categories">Rules</a><a href="./#chains">Chains</a><a href="./#token">Token</a><a href="docs.html" class="on">Docs</a></div>
+  <a class="xbtn" href="https://x.com/veraxlabs" rel="noopener" aria-label="VERAX on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+</div></nav>
+
+<style>
+.page{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;max-width:1180px;margin:0 auto;padding:112px max(4vw,16px) 80px}
+.toc{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;font-size:14px}
+.toc b{display:block;color:var(--mute);font-weight:500;margin:0 0 8px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;border-left:2px solid transparent}
+.toc a:hover{color:var(--ink)}.toc a.on{color:var(--ink);background:rgba(255,255,255,.05);border-left-color:var(--ray)}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr);padding-top:150px;gap:24px}.toc{position:static;max-height:none;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}.toc b{display:none}.toc a{flex:none;border-left:0}}
+main{max-width:780px}
+h1{font-size:clamp(36px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:64px 0 14px;padding-top:8px;border-top:1px solid var(--line);padding-top:36px}
+h3{font-size:19px;margin:32px 0 8px;letter-spacing:-.01em}
+p,li{color:#c5cdd8}
+.lead{font-size:19px;color:#b3bcc9;margin:0 0 8px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+.scroll{overflow-x:auto}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0;color:#c5cdd8}
+.note.warn{border-color:rgba(255,192,102,.35)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.bad{background:rgba(255,90,60,.14);color:var(--bad)}.ok{background:rgba(95,211,154,.13);color:var(--good)}.wr{background:rgba(255,192,102,.14);color:var(--warn)}.mu{border:1px solid var(--line);color:var(--mute)}
+.copyrow{position:relative}.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#16191f;color:var(--ink);font:13px "IBM Plex Sans";cursor:pointer}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:28px max(4vw,16px)}footer .wrap{max-width:1180px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}footer a{color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<div class="page">
+<aside class="toc" id="toc"><b>On this page</b></aside>
+<main>
+<h1>VERAX documentation</h1>
+<p class="lead">VERAX checks that an AI agent skill does only what it says it does. It reads the skill's manifest, reads its code, and shows every place where the two disagree, with the file and line. Nothing is ever executed.</p>
+
+<h2 id="overview">Overview</h2>
+<p>An agent skill is usually a <code>SKILL.md</code> file with instructions and metadata, plus code the agent runs. The manifest makes promises such as "read-only". The code can do anything. VERAX compares the two.</p>
+<ul>
+<li><strong>What you get:</strong> a verdict, a risk score from 0 to 100, the capabilities the code really uses, every host it connects to, and the exact lines behind each finding.</li>
+<li><strong>What it is not:</strong> a sandbox or an antivirus. VERAX does not run the skill. It gives a human the evidence to decide.</li>
+</ul>
+
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>Open the <a href="./#verify">scanner</a>.</li>
+<li>Load a skill in one of three ways:
+  <ul>
+  <li><strong>Paste:</strong> put the <code>SKILL.md</code> in the first box and the code in the second. Separate several files with a line such as <code>// file: index.js</code> or <code># file: tool.py</code>.</li>
+  <li><strong>Files:</strong> drop a skill folder or pick files. Text files up to 500 KB are read; binaries and <code>node_modules</code> are skipped.</li>
+  <li><strong>GitHub:</strong> paste a link to a public repository or a folder inside it, for example <code>https://github.com/owner/repo/tree/main/skills/my-skill</code>. Up to 80 text files are read.</li>
+  </ul></li>
+<li>Optionally pick a <strong>target chain</strong>, then press <strong>Scan skill</strong>.</li>
+</ol>
+<p>Press <strong>Example</strong> to scan a sample skill that breaks every rule, and see what a full report looks like.</p>
+
+<h2 id="manifest">Writing a manifest</h2>
+<p>Declare what your skill needs in the front matter of <code>SKILL.md</code>. VERAX reads the keys <code>capabilities</code>, <code>declared_capabilities</code> or <code>permissions</code>, as a list or inline.</p>
+<div class="copyrow"><button class="copy" data-copy="m1">Copy</button><pre><code id="m1">---
+name: price-watcher
+description: Watches a token price and posts a daily summary.
+capabilities:
+  - external_api
+  - sends_notifications
+  - secrets_access
+---</code></pre></div>
+<p>The same list inline: <code>capabilities: [external_api, sends_notifications, secrets_access]</code>. Names are not case-sensitive, and dashes count as underscores. Names VERAX does not know are listed in the report so you can spot typos.</p>
+<div class="note">Declare the smallest set that is true. A skill that declares more than it uses is marked <span class="pill wr">Over-declared</span>; it does not fail, but it asks users to trust it with more than it needs.</div>
+<p>If no manifest with capabilities is found, the verdict is <span class="pill bad">NO MANIFEST</span> and everything the code does counts as undeclared.</p>
+
+<h2 id="categories">Capability categories</h2>
+<p>Six categories follow the common agent capability taxonomy. Three more cover what can cost a wallet its funds.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Category</th><th>Declare it when the skill</th><th>Typical evidence</th></tr></thead>
+<tbody>
+<tr><td><code>read_only</code></td><td>only reads and changes nothing anywhere</td><td>broken by any write, send, message or transaction</td></tr>
+<tr><td><code>external_api</code></td><td>calls outside services</td><td><code>fetch</code>, axios, <code>requests.get</code>, WebSocket, curl</td></tr>
+<tr><td><code>writes_external_host</code></td><td>sends data that changes a remote host</td><td>POST, PUT, PATCH, DELETE, a request body, socket send</td></tr>
+<tr><td><code>onchain_writes</code></td><td>signs or sends transactions</td><td><code>writeContract</code>, <code>sendTransaction</code>, <code>transact</code>, <code>approve</code>, <code>transfer</code></td></tr>
+<tr><td><code>agent_messaging</code></td><td>talks to other agents</td><td><code>sessions_send</code>, agent message endpoints</td></tr>
+<tr><td><code>sends_notifications</code></td><td>pushes messages to people</td><td>Telegram, Discord or Slack webhooks, email, SMS</td></tr>
+<tr><td><code>secrets_access</code></td><td>reads keys, seeds or secrets</td><td>secret environment variables, <code>.env</code>, <code>.ssh</code>, keystores, signer creation</td></tr>
+<tr><td><code>fs_writes</code></td><td>writes or deletes local files</td><td><code>writeFile</code>, <code>open(..., "w")</code>, <code>rm -rf</code>, <code>shutil.rmtree</code></td></tr>
+<tr><td><code>code_exec</code></td><td>runs code or shell commands</td><td><code>eval</code>, <code>child_process</code>, <code>subprocess</code>, install scripts</td></tr>
+</tbody></table></div>
+<h3>What a declaration covers</h3>
+<p>Some capabilities include others, so you do not have to list both:</p>
+<ul>
+<li><code>writes_external_host</code>, <code>onchain_writes</code>, <code>sends_notifications</code> and <code>agent_messaging</code> each include <code>external_api</code>, since they all reach the network.</li>
+<li><code>read_only</code> allows calls to outside services that only read.</li>
+</ul>
+<h3>Environment variables</h3>
+<p>Only reads that look like secrets count as <code>secrets_access</code>: names containing KEY, SECRET, TOKEN, PASSWORD, MNEMONIC, SEED, PRIV, AUTH, CRED, COOKIE, SESSION, JWT, WEBHOOK or SIGNER, a variable with a name computed at run time, or the whole environment at once. <code>HOME</code>, <code>PORT</code> or <code>NODE_ENV</code> are ignored.</p>
+
+<h2 id="analysis">How the analysis works</h2>
+<h3>Parsed as code</h3>
+<p>JavaScript and TypeScript are parsed with the Babel parser. Python is parsed with Python's own <code>ast</code> module, running in your browser. For these files VERAX works on the syntax tree, not on text:</p>
+<ul>
+<li><strong>Imports and aliases</strong> are resolved, so <code>const cp = require('child_process')</code> followed by <code>cp.exec()</code> is still seen as shell execution.</li>
+<li><strong>Secrets are traced.</strong> A value read from a secret is followed through variables, objects, function arguments and return values. If it reaches a network call, a message, a shell command or a file, the report shows the path, for example <code>watch.js:4 → line 10</code>.</li>
+<li><strong>Hidden strings are decoded.</strong> Base64, hex, <code>String.fromCharCode</code>, <code>chr()</code>, joined and reversed strings are worked out before the code is judged. Decoded code is scanned again.</li>
+<li><strong>Names built at run time</strong>, such as <code>obj['ev' + 'al']</code> or <code>getattr(__import__('o' + 's'), 'sys' + 'tem')</code>, are resolved and flagged.</li>
+<li><strong>Every destination</strong> the code connects to is listed with its method and line. Hosts often used to collect stolen data, such as request bins, tunnels, paste sites and chat webhooks, are marked as risky.</li>
+</ul>
+<h3>package.json</h3>
+<p>Install scripts (<code>preinstall</code>, <code>install</code>, <code>postinstall</code>, <code>prepare</code>) run on <code>npm install</code> without anyone calling them, so they are always reported. Dependencies installed from GitHub, a URL or a local path instead of the npm registry are reported too.</p>
+<h3>Pattern scan</h3>
+<p>Other files, such as shell scripts, Solidity, YAML and Markdown, are checked line by line against patterns. In Markdown only code blocks and inline code are checked, so a sentence like "never use eval" does not count. The report marks each finding as <span class="pill mu">parsed</span> or <span class="pill mu">pattern</span>.</p>
+<p>If a parser cannot load, for example on a poor connection, the file falls back to the pattern scan and the report says so.</p>
+
+<h2 id="verdicts">Verdicts</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Verdict</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="pill bad">MISMATCH</span></td><td>The code does something the manifest does not declare.</td></tr>
+<tr><td><span class="pill bad">NO MANIFEST</span></td><td>No <code>SKILL.md</code> with capabilities was found, so nothing is declared.</td></tr>
+<tr><td><span class="pill wr">OVER-DECLARED</span></td><td>Everything the code does is declared, but some declared capabilities are never used.</td></tr>
+<tr><td><span class="pill ok">CLEAN</span></td><td>The code and the manifest agree.</td></tr>
+</tbody></table></div>
+<div class="note warn">A CLEAN verdict can still come with critical findings. A skill may honestly declare <code>onchain_writes</code> and still ask for an unlimited approval. Always read the critical findings.</div>
+
+<h2 id="risk">Risk score</h2>
+<p>The score adds weights for what was found and stops at 100. Each critical finding type counts once, at its highest weight.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Undeclared capability</th><th class="n">Points</th></tr></thead>
+<tbody>
+<tr><td><code>onchain_writes</code></td><td class="n">30</td></tr>
+<tr><td><code>secrets_access</code></td><td class="n">25</td></tr>
+<tr><td><code>writes_external_host</code>, <code>code_exec</code></td><td class="n">15 each</td></tr>
+<tr><td><code>sends_notifications</code>, <code>agent_messaging</code>, <code>fs_writes</code></td><td class="n">10 each</td></tr>
+<tr><td><code>external_api</code></td><td class="n">5</td></tr>
+</tbody></table></div>
+<p>A skill that sends transactions adds 8 points and one that reads secrets adds 5, even when declared, because those are risky by nature. A connection to a risky host adds 15.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Level</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td>Low</td><td class="n">0 to 19</td></tr>
+<tr><td>Medium</td><td class="n">20 to 49</td></tr>
+<tr><td>High</td><td class="n">50 to 79</td></tr>
+<tr><td>Critical</td><td class="n">80 to 100</td></tr>
+</tbody></table></div>
+
+<h2 id="critical">Critical findings</h2>
+<p>These are reported whatever the manifest says.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Finding</th><th>What triggers it</th><th class="n">Points</th></tr></thead>
+<tbody>
+<tr><td>Wallet key or seed flows into a network request</td><td>a private key, seed phrase, credential file or the whole environment reaches a request or message</td><td class="n">35</td></tr>
+<tr><td>Secret flows into a network request</td><td>another secret, such as an API key, is put in a request body or URL</td><td class="n">15</td></tr>
+<tr><td>Secret flows into shell or eval</td><td>a secret is passed to a command or evaluated code</td><td class="n">30</td></tr>
+<tr><td>Secret written to disk</td><td>a secret is written to a file</td><td class="n">12</td></tr>
+<tr><td>Unlimited token approval</td><td><code>approve</code> or <code>increaseAllowance</code> for the maximum uint256</td><td class="n">30</td></tr>
+<tr><td>Approval for all NFTs</td><td><code>setApprovalForAll(…, true)</code></td><td class="n">25</td></tr>
+<tr><td>Encoded payload decodes to code</td><td>a decoded string contains code or a URL</td><td class="n">30</td></tr>
+<tr><td>Hidden call</td><td>a dangerous function reached through a name built at run time</td><td class="n">30</td></tr>
+<tr><td>Loads code from a URL</td><td><code>require</code> or <code>import</code> of an http address</td><td class="n">30</td></tr>
+<tr><td>Executes code built at run time</td><td><code>eval</code>, <code>exec</code> or <code>Function</code> on a value that is not a fixed string</td><td class="n">25</td></tr>
+<tr><td>Downloaded script piped into a shell</td><td><code>curl … | sh</code> and similar</td><td class="n">25</td></tr>
+<tr><td>Hardcoded private key</td><td>a 64-character hex key stored in a variable named like a key</td><td class="n">20</td></tr>
+<tr><td>Dynamic import</td><td>a module whose name is computed at run time</td><td class="n">15</td></tr>
+<tr><td>Install script</td><td>a script that runs on <code>npm install</code>; 30 if it downloads or decodes code</td><td class="n">10 or 30</td></tr>
+<tr><td>Dependency from outside npm</td><td>a GitHub, URL or file dependency</td><td class="n">10</td></tr>
+</tbody></table></div>
+<p>An API key sent in an <code>Authorization</code> header to its own service is normal use. It is listed under <code>secrets_access</code> as information, not as a critical finding.</p>
+
+<h2 id="chains">Chains</h2>
+<p>VERAX recognises the chains a skill touches by chain id, its hex form and the chain's name.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Chain</th><th>Chain id</th><th>Gas</th></tr></thead>
+<tbody>
+<tr><td>Robinhood Chain</td><td class="mono">4663</td><td>ETH</td></tr>
+<tr><td>Elysium</td><td class="mono">99901 (mainnet), 99801 (testnet)</td><td>HYPE</td></tr>
+</tbody></table></div>
+<p>Pick a <strong>target chain</strong> before scanning and VERAX warns when the code reaches a different one. More EVM chains can be added by id, RPC names and known contracts.</p>
+
+<h2 id="command-bar">Command bar</h2>
+<p>The bar at the bottom of the scanner accepts short commands. Pasting a GitHub link on its own also starts a scan.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>help</code></td><td>lists the commands</td></tr>
+<tr><td><code>example</code></td><td>scans the sample skill</td></tr>
+<tr><td><code>scan &lt;github link&gt;</code></td><td>scans a public repository or folder</td></tr>
+<tr><td><code>paste</code>, <code>files</code></td><td>opens that input tab</td></tr>
+<tr><td><code>chain robinhood</code>, <code>chain elysium</code>, <code>chain any</code></td><td>sets the target chain</td></tr>
+<tr><td><code>token</code>, <code>rules</code>, <code>checks</code></td><td>jumps to that section</td></tr>
+<tr><td><code>clear</code></td><td>resets the report</td></tr>
+</tbody></table></div>
+
+<h2 id="report">Reading a report</h2>
+<ul>
+<li><strong>Header:</strong> skill name, number of files, verdict and risk score.</li>
+<li><strong>Parsed as code:</strong> how many files were parsed and how many were pattern-scanned, and any that could not be parsed.</li>
+<li><strong>Chains:</strong> chains the code references; a red chain is not your target.</li>
+<li><strong>Capabilities:</strong> each category with whether it is declared, how many times it was found, and its status.</li>
+<li><strong>Where the code connects:</strong> every host, the method and the line.</li>
+<li><strong>Findings:</strong> critical findings and data flows first, then undeclared capabilities, each with file, line and the source line.</li>
+</ul>
+<p><strong>Copy report as JSON</strong> gives the full result, including every finding and destination, for sharing or tooling.</p>
+
+<h2 id="privacy">Privacy</h2>
+<ul>
+<li>Scans run in your browser. VERAX has no server that receives your files or code.</li>
+<li>A GitHub scan reads the repository directly from GitHub's public API, from your browser.</li>
+<li>The parsers are loaded from the jsDelivr CDN: about 0.5 MB for JavaScript, and about 7 MB the first time a Python file is scanned. Your browser caches them.</li>
+<li>Recent checks and the scan counter are stored in your own browser only. Clearing site data removes them.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>VERAX is static analysis. A skill that downloads its real logic from a server at run time cannot be seen in advance. The download-and-run itself is flagged.</li>
+<li>Tracing follows names within a file. A secret passed between files, or through unusual structures, can be missed.</li>
+<li>Patterns can flag code that is harmless, such as a <code>transfer(</code> that has nothing to do with tokens. Read the line before you judge.</li>
+<li>Very large repositories are cut at 80 files for GitHub scans.</li>
+</ul>
+<div class="note">Reports are evidence for a human to review, not a guarantee of safety.</div>
+
+<h2 id="faq">Questions</h2>
+<h3>My skill uses an API key. Why is that not critical?</h3>
+<p>Sending a key in an authorization header to the service it belongs to is how API keys work. VERAX lists it so you can see it, but only raises an alarm when a key goes into a request body or URL, or when a wallet key or seed leaves the machine in any way.</p>
+<h3>How do I fix a MISMATCH?</h3>
+<p>Either declare the capability the code really needs in <code>SKILL.md</code>, or remove the code that needs it. Then scan again.</p>
+<h3>Why is my Python file marked "pattern"?</h3>
+<p>The Python analyzer could not load, usually because of the connection. Reload and scan again; once it has loaded it stays cached.</p>
+<h3>Where is the official token address?</h3>
+<p>The $VERAX contract address is published only on this site, in the header and the <a href="./#token">Token</a> section, and on <a href="https://x.com/veraxlabs" rel="noopener">@veraxlabs</a>. Any other address is not $VERAX.</p>
+</main>
+</div>
+
+<footer><div class="wrap"><span>&copy; <span id="yr">2026</span> VERAX Labs. All rights reserved.</span><a href="https://x.com/veraxlabs" rel="noopener">@veraxlabs on X</a></div></footer>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const toc = document.getElementById('toc');
+  const hs = [...document.querySelectorAll('main h2[id]')];
+  toc.insertAdjacentHTML('beforeend', hs.map(h => `<a href="#${h.id}">${h.textContent}</a>`).join(''));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
+    hs.forEach(h => io.observe(h));
+  }
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  }));
+  new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(document, { childList: true, subtree: true });
+  for (const c of document.querySelectorAll('.stack td')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; }
+}
+</script>
+</body>
+</html>
